@@ -21,7 +21,7 @@
 
 ## 运行（桌面）
 
-Godot 4.3，导入本目录 `project.godot`，按 F5。首次克隆后先运行 `bash tools/fetch_assets.sh` 生成图标 / 音效并下载字体。
+Godot 4.3，导入本目录 `project.godot`，按 F5。
 
 ## 运行（Android）
 
@@ -31,8 +31,8 @@ Godot 4.3，导入本目录 `project.godot`，按 F5。首次克隆后先运行 
 
 ```bash
 # 需要：Godot 4.3 + Android 导出模板 4.3.stable + Android SDK（build-tools 34）+ JDK 17
-bash tools/fetch_assets.sh     # 图标 / 音效 / 字体
-bash tools/gen_sfx.py  # 已包含在 fetch_assets.sh 中
+python3 tools/gen_icons.py    # 启动图标（如 assets/icon 缺失）
+python3 tools/gen_sfx.py      # 合成音效与 BGM（如 assets/audio 缺失）
 godot --headless --path . --import
 godot --headless --path . --export-debug "Android" build/ChaosEcho.apk
 ```
@@ -53,9 +53,9 @@ godot --path . --rendering-driver opengl3 -- --autotest=/tmp/shots --fixed-fps 6
 - `scripts/ground.gd`：静态场景绘制
 - `scripts/world_view.gd`：角色 / 敌人 / Boss / 粒子等动态绘制
 - `scripts/hud.gd`：标题、HUD、触屏控件、选卡、暂停、结算
-- `scripts/audio.gd`：`Sfx` autoload，16 路轮询音效播放
-- `tools/gen_sfx.py`、`tools/gen_icons.py`、`tools/fetch_assets.sh`：资源生成与下载
-- `assets/fonts/ZCOOLKuaiLe-Regular.ttf`：站酷快乐体（SIL Open Font License 1.1，由 fetch_assets.sh 下载）
+- `scripts/audio.gd`：`Sfx` autoload，12 路轮询播放 18 个音效 + 循环 BGM
+- `tools/gen_sfx.py`、`tools/gen_icons.py`：程序化生成音频与图标
+- `assets/fonts/ZCOOLKuaiLe-Regular.ttf`：站酷快乐体（SIL Open Font License 1.1）
 
 ## 说明
 
