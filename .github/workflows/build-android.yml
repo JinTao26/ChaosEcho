@@ -1,0 +1,31 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Unpack Godot project
+        run: |
+          unzip -o ChaosEcho_Godot_Android_v0.2_RedmiK90.zip
+          mkdir -p build
+      - name: Import project
+        run: godot --headless --editor --path ./ChaosEcho_Demo --quit
+      - name: Export Android ARM64 APK
+        run: |
+          godot --headless --path ./ChaosEcho_Demo --export-debug "Android" ./build/ChaosEcho_RedmiK90_debug.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChaosEcho-RedmiK90-APK
+          path: build/ChaosEcho_RedmiK90_debug.apk
+          if-no-files-found: error
+          retention-days: 30
