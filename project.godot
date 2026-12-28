@@ -7,6 +7,15 @@ run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/description="A top-down roguelike combat prototype."
 config/name_localized={}
+config/icon="res://assets/icon/icon_512.png"
+
+[autoload]
+
+Sfx="*res://scripts/audio.gd"
+
+[gui]
+
+theme/custom_font="res://assets/fonts/ZCOOLKuaiLe-Regular.ttf"
 
 [display]
 window/size/viewport_width=1280

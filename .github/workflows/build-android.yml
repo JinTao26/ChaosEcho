@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
 
 jobs:
   android:
@@ -21,8 +23,8 @@ jobs:
             cp -r /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
           fi
 
-      - name: Generate launcher icons
-        run: python3 tools/gen_icons.py
+      - name: Prepare generated assets (icons / sfx / font)
+        run: bash tools/fetch_assets.sh
 
       - name: Configure Android SDK / JDK / debug keystore
         run: |
@@ -32,7 +34,7 @@ jobs:
               -keystore "$HOME/.android/debug.keystore" -storepass android \
               -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
           fi
-          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<TREOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
@@ -41,10 +43,10 @@ jobs:
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
-          EOF
+          TREOF
 
       - name: Import project
-        run: godot --headless --editor --path . --quit || true
+        run: godot --headless --import --path .
 
       - name: Export Android ARM64 APK
         run: |

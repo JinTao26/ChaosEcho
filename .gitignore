@@ -1,4 +1,7 @@
 build/
 .godot/
 *.tmp
+*.import
 assets/icon/*.png
+assets/audio/*.wav
+assets/fonts/*.ttf
