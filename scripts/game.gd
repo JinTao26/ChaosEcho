@@ -981,7 +981,7 @@ func _make_enemy(type: String, pos: Vector2, elite: bool) -> Dictionary:
 		"brute":
 			e.hp = 120.0; e.r = 25.0; e.speed = 56.0; e.dmg = 16.0; e.score = 30
 	if elite:
-		e.max_hp = float(e.max_hp) * 1.8
+		e.max_hp = float(e.hp) * 1.8
 		e.hp = e.max_hp
 		e.r = float(e.r) * 1.28
 		e.speed = float(e.speed) * 0.92
