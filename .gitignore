@@ -1,3 +1,4 @@
 build/
-*.tmp
 .godot/
+*.tmp
+assets/icon/*.png

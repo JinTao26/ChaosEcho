@@ -13,19 +13,48 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Unpack Godot project
+
+      - name: Prepare export templates
         run: |
-          unzip -o ChaosEcho_Godot_Android_v0.2_RedmiK90.zip
-          mkdir -p build
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            cp -r /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
+          fi
+
+      - name: Generate launcher icons
+        run: python3 tools/gen_icons.py
+
+      - name: Configure Android SDK / JDK / debug keystore
+        run: |
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+              -keystore "$HOME/.android/debug.keystore" -storepass android \
+              -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          fi
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
       - name: Import project
-        run: godot --headless --editor --path ./ChaosEcho_Demo --quit
+        run: godot --headless --editor --path . --quit || true
+
       - name: Export Android ARM64 APK
         run: |
-          godot --headless --path ./ChaosEcho_Demo --export-debug "Android" ./build/ChaosEcho_RedmiK90_debug.apk
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/ChaosEcho.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChaosEcho-RedmiK90-APK
-          path: build/ChaosEcho_RedmiK90_debug.apk
+          name: ChaosEcho-APK
+          path: build/ChaosEcho.apk
           if-no-files-found: error
           retention-days: 30
